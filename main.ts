@@ -39,6 +39,19 @@ function main(): void {
   if (!back.includes("December 6") || !back.includes("$55,500")) {
     throw new Error("entry is missing its date or its price call");
   }
+  // No trailing newline: the gate counts every byte, so the file must end
+  // on the final full stop, and the headline price must be the same number
+  // the reasoning chain lands on (mentioned twice, never a different one).
+  if (back.endsWith("\n")) {
+    throw new Error("entry.txt must not end with a newline");
+  }
+  const priceMentions = (back.match(/\$55,500/g) ?? []).length;
+  if (priceMentions !== 2) {
+    throw new Error(`expected the $55,500 call twice, found ${priceMentions}`);
+  }
+  if (!back.includes("$50,923")) {
+    throw new Error("entry is missing its invalidation level");
+  }
   const bytes = Buffer.byteLength(back, "utf8");
   const sha = createHash("sha256").update(back, "utf8").digest("hex");
   console.log(`wrote ${outPath}: ${back.length} chars, ${bytes} bytes, sha256 ${sha}`);
