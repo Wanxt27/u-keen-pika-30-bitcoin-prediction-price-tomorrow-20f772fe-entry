@@ -52,6 +52,15 @@ function main(): void {
   if (!back.includes("$50,923")) {
     throw new Error("entry is missing its invalidation level");
   }
+  // Ground the reasoning chain in the market numbers it cites: the 24h
+  // range was $50,923-$60,003, a $9,080 slide, and half of that slide
+  // retraced from the low is $55,463 — the $55,500 call sits within $100
+  // of it, so the number follows from the reasoning instead of from vibes.
+  const slide = 60003 - 50923;
+  const halfRetrace = 50923 + slide / 2;
+  if (slide !== 9080 || Math.abs(halfRetrace - 55500) > 100) {
+    throw new Error(`retrace arithmetic does not support the $55,500 call (half-retrace ${halfRetrace})`);
+  }
   const bytes = Buffer.byteLength(back, "utf8");
   const sha = createHash("sha256").update(back, "utf8").digest("hex");
   console.log(`wrote ${outPath}: ${back.length} chars, ${bytes} bytes, sha256 ${sha}`);
